@@ -6,9 +6,9 @@ The endpoint accepts any text request body. If the body contains valid JSON, the
 response includes it as JSON; otherwise, the body is returned as a string. A
 valid `Authorization: Bearer <key>` header is required.
 
-The response echoes the body and includes request headers. The Bearer key and
-other credential-like header values are redacted in both the response and
-server logs to prevent credentials from being exposed.
+The response echoes the body and the two explicitly selected demo headers.
+The `Authorization` header is required but never returned or logged. Other
+headers, including headers added by hosting proxies, are not echoed.
 
 ## Run locally
 
@@ -24,7 +24,9 @@ The endpoint is available at `http://localhost:3000/api/echo`.
 ```bash
 curl -i http://localhost:3000/api/echo \
   -X POST \
-  -H 'Authorization: Bearer my-secret-key' \
+  -H 'Authorization: Bearer demo-key-123' \
+  -H 'X-Demo-Id: req-7f3a9c2e' \
+  -H 'X-Demo-Value: sample-6d82b14a' \
   -H 'Content-Type: application/json' \
   -d '{"message":"hello"}'
 ```
@@ -38,12 +40,8 @@ Successful response (`200 OK`):
     "message": "hello"
   },
   "headers": {
-    "authorization": "Bearer [REDACTED]",
-    "content-type": "application/json"
-  },
-  "authorization": {
-    "scheme": "Bearer",
-    "key": "[REDACTED]"
+    "x-demo-id": "req-7f3a9c2e",
+    "x-demo-value": "sample-6d82b14a"
   }
 }
 ```

@@ -15,27 +15,12 @@ function parseBody(body: string): unknown {
   }
 }
 
-function sanitizeHeaders(headers: Headers): Record<string, string> {
-  return Object.fromEntries(
-    Array.from(headers.entries(), ([name, value]) => {
-      if (!/(auth|cookie|token|secret|key|password|credential|session)/i.test(name)) {
-        return [name, value];
-      }
-
-      const scheme = name.toLowerCase() === "authorization"
-        ? value.match(/^(\S+)\s+/)?.[1]
-        : undefined;
-      return [name, scheme ? `${scheme} [REDACTED]` : "[REDACTED]"];
-    })
-  );
-}
-
 export async function POST(request: Request) {
-  const headers = request.headers;
-  const authorization = headers.get("authorization");
-  const requestHeaders = sanitizeHeaders(headers);
-
-  console.info("Incoming request headers:", requestHeaders);
+  const authorization = request.headers.get("authorization");
+  const demoHeaders = {
+    "x-demo-id": request.headers.get("x-demo-id"),
+    "x-demo-value": request.headers.get("x-demo-value")
+  };
 
   const match = authorization?.match(/^Bearer\s+(\S+)$/i);
   if (!match) {
@@ -45,13 +30,15 @@ export async function POST(request: Request) {
     );
   }
 
+  console.info("Incoming demo headers:", demoHeaders);
+
   const body = parseBody(await request.text());
 
   return NextResponse.json(
     {
       success: true,
       body,
-      headers: requestHeaders,
+      headers: demoHeaders
     },
     { status: 200 }
   );
